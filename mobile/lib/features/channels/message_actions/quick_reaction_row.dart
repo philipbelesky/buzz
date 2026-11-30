@@ -67,9 +67,15 @@ class _QuickReactionRow extends ConsumerWidget {
       } else {
         reportReactionFailure(
           pickerContext,
+          // FORK: channelId tags the reaction with the message's channel.
           pageContainer
               .read(channelActionsProvider)
-              .addReaction(message.id, value, targetAuthor: message.pubkey),
+              .addReaction(
+                message.id,
+                value,
+                targetAuthor: message.pubkey,
+                channelId: message.hiveChannelId,
+              ),
           adding: true,
         );
       }

@@ -105,7 +105,13 @@ class _SystemMessageRow extends HookConsumerWidget {
       if (reactedMessages.isEmpty) {
         reportReactionFailure(
           pageContext,
-          actions.addReaction(message.id, emoji, targetAuthor: message.pubkey),
+          // FORK: channelId tags the reaction with the message's channel.
+          actions.addReaction(
+            message.id,
+            emoji,
+            targetAuthor: message.pubkey,
+            channelId: message.hiveChannelId,
+          ),
           adding: true,
         );
         return;

@@ -152,6 +152,7 @@ class _RecordingReactionActions implements ChannelActions {
     String eventId,
     String emoji, {
     required String targetAuthor,
+    String? channelId, // FORK: ChannelActions.addReaction's channel tag.
   }) async => added.add(eventId);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -171,6 +172,7 @@ class _FailingReactionActions implements ChannelActions {
     String eventId,
     String emoji, {
     required String targetAuthor,
+    String? channelId, // FORK: ChannelActions.addReaction's channel tag.
   }) async => throw error;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

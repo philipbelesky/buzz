@@ -775,10 +775,14 @@ class ChannelActions {
   }
 
   /// [targetAuthor] fills the NIP-25 `p` tag, which Activity reads by `#p`.
+  // FORK: [channelId] adds the reacted-to message's channel as an `h` tag, as
+  // Buzz desktop does: its agent event watches skip any event without exactly
+  // one `h`, so a reaction from mobile could never wake an agent watching it.
   Future<void> addReaction(
     String eventId,
     String emoji, {
     required String targetAuthor,
+    String? channelId,
   }) async {
     final shortcode = normalizeShortcode(emoji);
     final emojiUrl = reactionEmojiUrl(
@@ -789,6 +793,7 @@ class ChannelActions {
       kind: EventKind.reaction,
       content: emoji,
       tags: [
+        if (channelId != null) ['h', channelId], // FORK: see above.
         ['e', eventId],
         ['p', targetAuthor],
         if (shortcode != null && emojiUrl != null)

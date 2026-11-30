@@ -682,6 +682,38 @@ void main() {
     ]);
   });
 
+  // FORK: mobile reactions carry their channel's `h` tag (FORK.md register).
+  test('reactions tag the reacted-to message channel', () async {
+    final keys = nostr.Keys.generate();
+    final session = _RecordingPublishRelaySession();
+    final actionsProvider = Provider<ChannelActions>((ref) {
+      return ChannelActions(
+        ref: ref,
+        session: session,
+        signedEventRelay: SignedEventRelay(session: session, nsec: keys.nsec),
+        currentPubkey: keys.public,
+      );
+    });
+    final container = ProviderContainer(retry: (_, _) => null);
+    addTearDown(container.dispose);
+    final author = nostr.Keys.generate().public;
+
+    await container
+        .read(actionsProvider)
+        .addReaction(
+          'target-event',
+          '👍',
+          targetAuthor: author,
+          channelId: 'channel-1',
+        );
+
+    expect(session.publishedEvents.single.tags, [
+      ['h', 'channel-1'],
+      ['e', 'target-event'],
+      ['p', author],
+    ]);
+  });
+
   test(
     'join confirms membership with strong roster reads before settling',
     () async {

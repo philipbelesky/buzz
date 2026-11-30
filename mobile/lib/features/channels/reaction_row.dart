@@ -79,7 +79,13 @@ void toggleReaction(
     container.read(recentEmojiProvider.notifier).record(emoji);
     reportReactionFailure(
       context,
-      actions.addReaction(message.id, emoji, targetAuthor: message.pubkey),
+      // FORK: channelId tags the reaction with the message's channel.
+      actions.addReaction(
+        message.id,
+        emoji,
+        targetAuthor: message.pubkey,
+        channelId: message.hiveChannelId,
+      ),
       adding: true,
     );
   }
@@ -203,9 +209,15 @@ VoidCallback addReactionPickerFor({
         armReactionBurst(container, message, emoji);
         reportReactionFailure(
           navigator.context,
+          // FORK: channelId tags the reaction with the message's channel.
           container
               .read(channelActionsProvider)
-              .addReaction(message.id, emoji, targetAuthor: message.pubkey),
+              .addReaction(
+                message.id,
+                emoji,
+                targetAuthor: message.pubkey,
+                channelId: message.hiveChannelId,
+              ),
           adding: true,
         );
       },

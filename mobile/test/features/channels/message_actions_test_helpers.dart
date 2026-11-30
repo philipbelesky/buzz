@@ -28,6 +28,7 @@ class _RecordingReactionActions implements ChannelActions {
     String eventId,
     String emoji, {
     required String targetAuthor,
+    String? channelId, // FORK: ChannelActions.addReaction's channel tag.
   }) async {
     added.add(emoji);
     targetAuthors.add(targetAuthor);

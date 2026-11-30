@@ -1045,6 +1045,7 @@ class _GroupedReactionActions implements ChannelActions {
     String id,
     String emoji, {
     required String targetAuthor,
+    String? channelId, // FORK: ChannelActions.addReaction's channel tag.
   }) async => added.add(id);
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -1057,6 +1058,7 @@ class _OfflineGroupedReactionActions implements ChannelActions {
     String id,
     String emoji, {
     required String targetAuthor,
+    String? channelId, // FORK: ChannelActions.addReaction's channel tag.
   }) {
     attempts += 1;
     return Future.error(RelayNotConnectedError());

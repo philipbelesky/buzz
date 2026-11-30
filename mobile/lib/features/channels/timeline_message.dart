@@ -894,3 +894,15 @@ String? _canonicalHuddleRoomId(Object? value) {
   }
   return text.toLowerCase();
 }
+
+// FORK: the channel a reaction to this message belongs to, from its one `h`
+// tag; null when it has none or several. Used to tag mobile reactions with
+// their channel (see ChannelActions.addReaction).
+extension HiveReactionChannel on TimelineMessage {
+  String? get hiveChannelId {
+    final homes = tags.where(
+      (tag) => tag.length > 1 && tag[0] == 'h' && tag[1].isNotEmpty,
+    );
+    return homes.length == 1 ? homes.single[1] : null;
+  }
+}
