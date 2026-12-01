@@ -226,6 +226,7 @@ class HomePage extends HookConsumerWidget {
                           : IconButton.filledTonal(
                               tooltip: inboxLabel,
                               style: IconButton.styleFrom(
+                                side: context.navigationControlStroke,
                                 shape: const CircleBorder(),
                                 backgroundColor:
                                     context.colors.surfaceContainerHighest,
@@ -464,7 +465,7 @@ class HomePage extends HookConsumerWidget {
         ),
       ],
     );
-    return DuoWorkspaceScaffold(
+    final workspace = DuoWorkspaceScaffold(
       navigationOverflow: 100,
       navigationBuilder: (context, placement) => _NativeControlsGate(
         builder: (_, nativeControlsVisible) =>
@@ -721,6 +722,9 @@ class HomePage extends HookConsumerWidget {
         ),
       ),
     );
+    return defaultTargetPlatform == TargetPlatform.android
+        ? MenuSnapshotBoundary(child: workspace)
+        : workspace;
   }
 }
 

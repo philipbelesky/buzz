@@ -248,7 +248,7 @@ class ChannelsPage extends HookConsumerWidget {
       useNativeNavigation: !messages || largeMessagesTitle,
       // FORK: Hive's large titles.
       nativeLargeTitle: largeMessagesTitle || hiveTab != null,
-      alignWithStatusRegion: messages && !largeMessagesTitle,
+      alignWithStatusRegion: messages,
     );
     // A sheet's dim barrier can't composite over Home's native soft edge, so
     // use the Flutter backdrop while another route covers this page.
@@ -619,13 +619,13 @@ class ChannelsPage extends HookConsumerWidget {
           child: SheetActionSection(
             children: [
               ListTile(
-                leading: const Icon(BuzzIcons.hash),
+                leading: const AppListRowIcon(BuzzIcons.hash),
                 title: const Text('New channel'),
                 onTap: () =>
                     Navigator.pop(sheetContext, _QuickAction.createChannel),
               ),
               ListTile(
-                leading: const Icon(BuzzIcons.messageSquare),
+                leading: const AppListRowIcon(BuzzIcons.messageSquare),
                 title: const Text('New DM'),
                 onTap: () => Navigator.pop(sheetContext, _QuickAction.newDm),
               ),
@@ -726,7 +726,7 @@ class ChannelsPage extends HookConsumerWidget {
           // FORK: Hive uses a large title, and its community avatar moves to
           // the trailing actions (hiveCommunityAction below).
           nativeLargeTitle: largeMessagesTitle || hiveTab != null,
-          alignWithStatusRegion: messages && !largeMessagesTitle,
+          alignWithStatusRegion: messages,
           nativeViewSuppressed: headerNativeSuppressed,
           alignLargeTitleWithActions: coverOptions,
           nativeLeading: coverOptions
@@ -792,7 +792,10 @@ class ChannelsPage extends HookConsumerWidget {
                     ],
                   ),
                 ],
-          horizontalInset: messages ? Grid.gutter : _kTopSectionInset,
+          horizontalInset:
+              messages || defaultTargetPlatform == TargetPlatform.android
+              ? Grid.gutter
+              : _kTopSectionInset,
           // Let the full Buzz gradient show at rest. Once the list begins to
           // move beneath this row, build up blur over the first 64dp of scroll
           // without adding the usual white frosted wash. The Buzz list is
