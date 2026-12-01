@@ -816,13 +816,17 @@ List<InboxItem> _inboxRows(Ref ref, Iterable<FeedItem> items) {
       if (channel.isDm) channel.id,
   };
   // FORK: Hive leaves muted channels out of Activity, so out of its bell and
-  // the app icon badge too (see FORK.md).
+  // the app icon badge too, except for mentions of the user (see FORK.md).
   final mutedChannelIds = {
     for (final entry in ref.watch(channelMutesProvider).store.channels.entries)
       if (entry.value.muted) entry.key,
   };
   return buildInboxItems(
-    items.where((item) => !mutedChannelIds.contains(item.channelId)), // FORK
+    items.where(
+      (item) =>
+          item.category == 'mention' ||
+          !mutedChannelIds.contains(item.channelId),
+    ), // FORK
     isDmChannel: dmChannelIds.contains,
   );
 }

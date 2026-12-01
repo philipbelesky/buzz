@@ -1,6 +1,7 @@
 // FORK: fork-only test (see FORK.md).
 import 'package:buzz/features/activity/activity_provider.dart';
 import 'package:buzz/features/activity/feed_item.dart';
+import 'package:buzz/features/activity/inbox_item.dart';
 import 'package:buzz/features/channels/channel.dart';
 import 'package:buzz/features/channels/channel_mutes/channel_mutes_provider.dart';
 import 'package:buzz/features/channels/channel_mutes/channel_mutes_storage.dart';
@@ -8,7 +9,7 @@ import 'package:buzz/features/channels/channels_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-FeedItem _mention(String id, String channelId) => FeedItem(
+FeedItem _item(String id, String channelId, {bool mention = false}) => FeedItem(
   id: id,
   kind: 9,
   pubkey: 'other_pk',
@@ -17,18 +18,22 @@ FeedItem _mention(String id, String channelId) => FeedItem(
   channelId: channelId,
   channelName: channelId,
   tags: [
-    ['p', 'me_pk'],
+    if (mention) ['p', 'me_pk'],
     ['h', channelId],
+    ['e', 'root', '', 'root'],
   ],
-  category: 'mention',
+  category: mention ? 'mention' : 'activity',
 );
+
+Iterable<String> _ids(List<InboxItem> rows) =>
+    rows.expand((row) => row.groupItems).map((e) => e.id);
 
 class _Feed extends ActivityNotifier {
   @override
   Future<HomeFeedResponse> build() async => HomeFeedResponse(
-    mentions: [_mention('in-muted', 'muted'), _mention('in-open', 'open')],
+    mentions: [_item('mention-in-muted', 'muted', mention: true)],
     needsAction: const [],
-    activity: const [],
+    activity: [_item('in-muted', 'muted'), _item('in-open', 'open')],
     agentActivity: const [],
   );
 }
@@ -55,15 +60,15 @@ class _Mutes extends ChannelMutesNotifier {
 }
 
 void main() {
-  test('Activity leaves out muted channels', () async {
+  test('Activity leaves out muted channels but keeps mentions', () async {
     final container = ProviderContainer(
       overrides: [
         activityProvider.overrideWith(_Feed.new),
         channelsProvider.overrideWith(_NoChannels.new),
         channelMutesProvider.overrideWith(_Mutes.new),
         observedActivityItemsProvider.overrideWithValue([
-          _mention('observed-in-muted', 'muted'),
-          _mention('observed-in-open', 'open'),
+          _item('observed-in-muted', 'muted'),
+          _item('observed-in-open', 'open'),
         ]),
       ],
     );
@@ -72,24 +77,11 @@ void main() {
     await container.read(activityProvider.future);
 
     expect(
-      container.read(inboxItemsProvider).expand((row) => row.groupItems),
-      everyElement(
-        isA<FeedItem>().having((e) => e.channelId, 'channelId', 'open'),
-      ),
+      _ids(container.read(inboxItemsProvider)),
+      unorderedEquals(['mention-in-muted', 'in-open', 'observed-in-open']),
     );
-    expect(
-      container
-          .read(inboxItemsProvider)
-          .expand((row) => row.groupItems)
-          .map((e) => e.id),
-      containsAll(['in-open', 'observed-in-open']),
-    );
-    expect(
-      container
-          .read(observedInboxItemsProvider)
-          .expand((row) => row.groupItems)
-          .map((e) => e.id),
-      ['observed-in-open'],
-    );
+    expect(_ids(container.read(observedInboxItemsProvider)), [
+      'observed-in-open',
+    ]);
   });
 }
