@@ -7,6 +7,7 @@ import '../../shared/mentions/mention_tags.dart';
 import '../../shared/relay/relay.dart';
 import '../channels/channel.dart';
 import '../channels/channel_management_provider.dart';
+import '../channels/channel_mutes/channel_mutes_provider.dart'; // FORK: muted channels leave Activity
 import '../channels/channels_provider.dart';
 import '../../shared/agents/is_quiet_agent_message.dart';
 import 'dm_resurface.dart';
@@ -814,5 +815,14 @@ List<InboxItem> _inboxRows(Ref ref, Iterable<FeedItem> items) {
     for (final channel in channels)
       if (channel.isDm) channel.id,
   };
-  return buildInboxItems(items, isDmChannel: dmChannelIds.contains);
+  // FORK: Hive leaves muted channels out of Activity, so out of its bell and
+  // the app icon badge too (see FORK.md).
+  final mutedChannelIds = {
+    for (final entry in ref.watch(channelMutesProvider).store.channels.entries)
+      if (entry.value.muted) entry.key,
+  };
+  return buildInboxItems(
+    items.where((item) => !mutedChannelIds.contains(item.channelId)), // FORK
+    isDmChannel: dmChannelIds.contains,
+  );
 }
