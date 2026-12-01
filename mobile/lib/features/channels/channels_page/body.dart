@@ -202,7 +202,9 @@ class _SliverChannelsList extends HookConsumerWidget {
     final showsChannels = HiveInventoryScope.showsChannels(context);
     final showsDms = HiveInventoryScope.showsDms(context);
     final hiveTab = HiveInventoryScope.maybeOf(context);
-    final soloChannels = soloSliver == null
+    // FORK: Hive hides Solo's own section but still lists Solo chats filed in
+    // a workspace, so a workspace of Solo chats is not empty.
+    final soloChannels = soloSliver == null && hiveTab == null
         ? const <Channel>[]
         : channels
               .where((c) => c.isMember && !c.isArchived && isSoloRow(c))
@@ -348,15 +350,15 @@ class _SliverChannelsList extends HookConsumerWidget {
       highlights.rowUnread,
     );
     final attentionChannelIds = highlights.attention.where(seeded).toSet();
-    // FORK: a Hive tab keeps only its own kind of row, and its Unread toggle
-    // only unread or needs-attention rows.
-    final hiveUnreadOnly = HiveInventoryScope.unreadOnlyOf(context);
-    bool hiveOnTab(Channel c) => c.isDm ? showsDms : showsChannels;
-    bool hiveKeeps(Channel c) => hiveOnTab(c) && (!hiveUnreadOnly || unreadChannelIds.contains(c.id) || attentionChannelIds.contains(c.id));
     // Solo rows show Solo's own unread state; filters must agree with it.
-    final soloUnreadIds = soloSliver == null
+    final soloUnreadIds = soloSliver == null && hiveTab == null // FORK: Hive's workspaces list Solo chats
         ? const <String>{}
         : ref.watch(meUnreadChannelIdsProvider);
+    // FORK: a Hive tab keeps only its own kind of row, and its Unread toggle
+    // only unread or needs-attention rows (a Solo chat by Solo's own state).
+    final hiveUnreadOnly = HiveInventoryScope.unreadOnlyOf(context);
+    bool hiveOnTab(Channel c) => c.isDm ? showsDms : showsChannels;
+    bool hiveKeeps(Channel c) => hiveOnTab(c) && (!hiveUnreadOnly || (isSoloRow(c) ? soloUnreadIds.contains(c.id) : unreadChannelIds.contains(c.id) || attentionChannelIds.contains(c.id)));
 
     final liveSectionIds = [for (final s in layout.sections) s.id];
     // Desktop's unified sort record is read-only here.
